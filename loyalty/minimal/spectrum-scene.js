@@ -2,10 +2,11 @@
 
 function createPackedFrameLoader(signal) {
   const framesPerPack = 8;
-  const packsAhead = 4;
+  const packsAhead = 5;
   const lastPack = Math.floor((299 - 1) / framesPerPack);
   const tableBytes = (framesPerPack + 1) * 4;
   const packs = new Map();
+  let startup;
 
   async function fetchPack(index) {
     let error;
@@ -36,10 +37,22 @@ function createPackedFrameLoader(signal) {
     return packs.get(index);
   }
 
+  function prepareOpeningFrames() {
+    if (!startup) {
+      startup = Promise.all(Array.from({ length: packsAhead + 1 }, (_, index) => getPack(index)))
+        .catch(error => {
+          startup = undefined;
+          throw error;
+        });
+    }
+    return startup;
+  }
+
   return async function readFrame(image, index) {
     const position = index - 1;
     const pack = Math.floor(position / framesPerPack);
     const slot = position % framesPerPack;
+    await prepareOpeningFrames();
     const current = getPack(pack);
     if (slot === 0) {
       for (let ahead = pack + 1; ahead <= Math.min(lastPack, pack + packsAhead); ahead++) {
