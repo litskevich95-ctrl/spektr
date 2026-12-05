@@ -3,17 +3,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#fcfaf6">
   <meta name="description" content="Минималистичное демо программы лояльности «Спектр». Афиша, задания и награды.">
   <title>Спектр — программа лояльности</title>
   <link rel="icon" type="image/webp" href="./assets/logo.webp">
-  <link rel="stylesheet" href="./styles.css?v=spectrum">
+  <link rel="stylesheet" href="./styles.css?v=light">
   <script defer src="./demo-data.js"></script>
-  <script defer src="./spectrum-scene.js"></script>
-  <script defer src="./preview.js?v=spectrum"></script>
+  <script defer src="./spectrum-scene.js?v=light"></script>
+  <script defer src="./preview.js?v=light"></script>
   <script defer src="./app.js?v=spectrum"></script>
 </head>
 <body>
+  <svg class="spectrum-filters" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="spectrum-glass-day" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="
+          .74 0 0 0 .21
+          0 .76 0 0 .22
+          0 0 .80 0 .20
+          .43 1.0 2.42 0 -.30">
+        </feColorMatrix>
+      </filter>
+      <filter id="spectrum-rays-day" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="
+          .63 0 0 0 .36
+          0 .64 0 0 .35
+          0 0 .65 0 .34
+          .70 1.60 1.15 0 -.40">
+        </feColorMatrix>
+      </filter>
+    </defs>
+  </svg>
+  <div class="spectrum-backdrop" aria-hidden="true">
+    <div class="spectrum-rays">
+      <img src="./assets/spectrum-rays.webp" width="736" height="1096" alt="">
+    </div>
+    <span class="spectrum-piece spectrum-piece-blue"></span>
+    <span class="spectrum-piece spectrum-piece-green"></span>
+    <span class="spectrum-piece spectrum-piece-rose"></span>
+    <span class="spectrum-piece spectrum-piece-amber"></span>
+  </div>
   <a class="skip" href="#main">К содержимому</a>
   <header class="top">
     <div class="shell top-inner">

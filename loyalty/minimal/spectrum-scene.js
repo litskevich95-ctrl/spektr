@@ -34,7 +34,6 @@ window.mountSpectrumScene = function mountSpectrumScene(scene) {
 
   const intersection = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    scene.classList.toggle('spectrum-visible', visible);
     if (visible && !video.hasAttribute('src')) video.src = video.dataset.src;
     schedule();
   });

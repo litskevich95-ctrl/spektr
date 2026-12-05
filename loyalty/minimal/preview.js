@@ -109,7 +109,6 @@ window.spektrMinimalPreview = (() => {
         </div>
       </div>
       <div class="hero-visual spectrum-scene" aria-hidden="true">
-        <div class="spectrum-rays"></div>
         <div class="spectrum-object">
           <div class="spectrum-fallback"><span></span><span></span><span></span></div>
           <video class="spectrum-video" muted playsinline preload="metadata" disablepictureinpicture
