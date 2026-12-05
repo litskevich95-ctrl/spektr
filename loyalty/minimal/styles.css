@@ -229,11 +229,13 @@ nav a:hover, nav a[aria-current="page"] { color: var(--ink); text-decoration: un
   height: 100%;
   object-fit: contain;
   opacity: 0;
-  filter: url("#spectrum-glass-day") drop-shadow(0 9px 22px #7881a51c);
-  mask-image: radial-gradient(circle closest-side, #fff 86%, transparent 100%);
+  filter: url("#spectrum-glass-day");
 }
 [data-theme="dark"] .spectrum-object { mix-blend-mode: screen; }
-[data-theme="dark"] .spectrum-video { filter: none; }
+[data-theme="dark"] .spectrum-video {
+  filter: none;
+  mask-image: radial-gradient(circle closest-side, #fff 86%, transparent 100%);
+}
 .spectrum-media-ready .spectrum-video { opacity: 1; }
 .spectrum-media-ready .spectrum-fallback { visibility: hidden; }
 .spectrum-fallback {

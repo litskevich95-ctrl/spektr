@@ -7,7 +7,7 @@
   <meta name="description" content="Минималистичное демо программы лояльности «Спектр». Афиша, задания и награды.">
   <title>Спектр — программа лояльности</title>
   <link rel="icon" type="image/webp" href="./assets/logo.webp">
-  <link rel="stylesheet" href="./styles.css?v=light">
+  <link rel="stylesheet" href="./styles.css?v=glass">
   <script defer src="./demo-data.js"></script>
   <script defer src="./spectrum-scene.js?v=light"></script>
   <script defer src="./preview.js?v=light"></script>
@@ -17,12 +17,33 @@
   <svg class="spectrum-filters" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
       <filter id="spectrum-glass-day" color-interpolation-filters="sRGB">
-        <feColorMatrix type="matrix" values="
-          .74 0 0 0 .21
-          0 .76 0 0 .22
-          0 0 .80 0 .20
-          .43 1.0 2.42 0 -.30">
+        <!-- Isolate the glass and the bright reflections before grading their colors. -->
+        <feColorMatrix in="SourceGraphic" type="matrix" values="
+          1 0 0 0 0
+          0 1 0 0 0
+          0 0 1 0 0
+          -1.42 -.24 3.82 0 -.19">
         </feColorMatrix>
+        <feComponentTransfer result="facets">
+          <feFuncA type="table" tableValues="0 0 .39 .57 .72 .82"></feFuncA>
+        </feComponentTransfer>
+        <feColorMatrix in="SourceGraphic" type="matrix" values="
+          1 0 0 0 0
+          0 1 0 0 0
+          0 0 1 0 0
+          2.1 2.5 1.45 0 -1.70">
+        </feColorMatrix>
+        <feComponentTransfer result="reflections">
+          <feFuncA type="table" tableValues="0 0 .16 .47 .81 .99"></feFuncA>
+        </feComponentTransfer>
+        <feComposite in="reflections" in2="facets" operator="over" result="glassMatte"></feComposite>
+        <feGaussianBlur in="glassMatte" stdDeviation=".45" result="softMatte"></feGaussianBlur>
+        <feComposite in="SourceGraphic" in2="softMatte" operator="in"></feComposite>
+        <feComponentTransfer>
+          <feFuncR type="linear" slope=".96" intercept=".05"></feFuncR>
+          <feFuncG type="linear" slope=".97" intercept=".05"></feFuncG>
+          <feFuncB type="linear" slope=".94" intercept=".055"></feFuncB>
+        </feComponentTransfer>
       </filter>
       <filter id="spectrum-rays-day" color-interpolation-filters="sRGB">
         <feColorMatrix type="matrix" values="
