@@ -1,7 +1,7 @@
 'use strict';
 
 window.spektrMinimalPreview = (() => {
-  const storageKey = 'spektr-loyalty-minimal-role';
+  const storageKey = 'spektr-loyalty-crystal-role';
   const demoRoles = {
     member: { page:'profile', description:'Афиша, задания, баланс и награды' },
     specialist: { page:'moderation', description:'События на согласование и начисление баллов' },
@@ -110,9 +110,8 @@ window.spektrMinimalPreview = (() => {
       </div>
       <div class="hero-visual spectrum-scene" aria-hidden="true">
         <div class="spectrum-object">
-          <div class="spectrum-fallback"><span></span><span></span><span></span></div>
-          <video class="spectrum-video" muted playsinline preload="metadata" disablepictureinpicture
-            data-src="https://v1.pinimg.com/videos/iht/expMp4/v2/ba/f7/be/baf7bec9868ccd2c75120aa2c2d9f920_720w.mp4"></video>
+          <img class="spectrum-poster" src="./assets/crystal-poster.webp" width="1734" height="1734" alt="">
+          <div class="spectrum-frames"></div>
         </div>
       </div>
     </section>

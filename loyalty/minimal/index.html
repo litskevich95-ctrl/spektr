@@ -7,28 +7,18 @@
   <meta name="description" content="Минималистичное демо программы лояльности «Спектр». Афиша, задания и награды.">
   <title>Спектр — программа лояльности</title>
   <link rel="icon" type="image/webp" href="./assets/logo.webp">
-  <link rel="stylesheet" href="./styles.css?v=dark-prism">
+  <link rel="stylesheet" href="./styles.css?v=crystal-motion">
   <script defer src="./demo-data.js"></script>
-  <script defer src="./spectrum-scene.js?v=dark-prism"></script>
-  <script defer src="./preview.js?v=light"></script>
-  <script defer src="./app.js?v=spectrum"></script>
+  <script defer src="./spectrum-scene.js?v=crystal-motion"></script>
+  <script defer src="./preview.js?v=crystal-motion"></script>
+  <script defer src="./app.js"></script>
 </head>
 <body>
-  <svg class="spectrum-filters" width="0" height="0" aria-hidden="true" focusable="false">
-    <defs>
-      <filter id="spectrum-rays-day" color-interpolation-filters="sRGB">
-        <feColorMatrix type="matrix" values="
-          .63 0 0 0 .36
-          0 .64 0 0 .35
-          0 0 .65 0 .34
-          .70 1.60 1.15 0 -.40">
-        </feColorMatrix>
-      </filter>
-    </defs>
-  </svg>
   <div class="spectrum-backdrop" aria-hidden="true">
     <div class="spectrum-rays">
-      <img src="./assets/spectrum-rays.webp" width="736" height="1096" alt="">
+      <span class="spectrum-rays-base"></span>
+      <span class="spectrum-rays-warm"></span>
+      <span class="spectrum-rays-cool"></span>
     </div>
     <span class="spectrum-piece spectrum-piece-blue"></span>
     <span class="spectrum-piece spectrum-piece-green"></span>
