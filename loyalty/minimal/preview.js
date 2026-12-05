@@ -14,6 +14,7 @@ window.spektrMinimalPreview = (() => {
     lilac: 'dance.webp',
   };
   let role = 'guest';
+  let releaseScene;
   try {
     const saved = sessionStorage.getItem(storageKey);
     if (Object.hasOwn(spektrDemoStates, saved)) role = saved;
@@ -107,8 +108,13 @@ window.spektrMinimalPreview = (() => {
           ${profile}
         </div>
       </div>
-      <div class="hero-visual">
-        <img src="./assets/prism.webp" alt="" width="1360" height="1020" fetchpriority="high">
+      <div class="hero-visual spectrum-scene" aria-hidden="true">
+        <div class="spectrum-rays"></div>
+        <div class="spectrum-object">
+          <div class="spectrum-fallback"><span></span><span></span><span></span></div>
+          <video class="spectrum-video" muted playsinline preload="metadata" disablepictureinpicture
+            data-src="https://v1.pinimg.com/videos/iht/expMp4/v2/ba/f7/be/baf7bec9868ccd2c75120aa2c2d9f920_720w.mp4"></video>
+        </div>
       </div>
     </section>
     ${section('Ближайшие события', 'Вся афиша', 'events', events)}
@@ -116,6 +122,12 @@ window.spektrMinimalPreview = (() => {
     ${news ? section('Новости', 'Все новости', 'news', news) : ''}`;
   }
 
+  function mount(main) {
+    releaseScene?.();
+    const scene = main.querySelector('.spectrum-scene');
+    releaseScene = scene ? window.mountSpectrumScene(scene) : undefined;
+  }
+
   const rolePage = key => demoRoles[key].page;
-  return { request, art, image, accountActions, roleChooser, rolePage, home };
+  return { request, art, image, accountActions, roleChooser, rolePage, home, mount };
 })();

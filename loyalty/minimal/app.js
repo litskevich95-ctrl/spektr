@@ -336,6 +336,7 @@ function render(options = {}) {
   if (renderedMain !== html) {
     main.innerHTML = html;
     renderedMain = html;
+    preview?.mount(main);
     const log = document.querySelector('#conversation');
     if (log) log.scrollTop = log.scrollHeight;
     if (!options.route) {
