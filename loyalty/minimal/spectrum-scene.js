@@ -2,6 +2,8 @@
 
 function createPackedFrameLoader(signal) {
   const framesPerPack = 8;
+  const packsAhead = 4;
+  const lastPack = Math.floor((299 - 1) / framesPerPack);
   const tableBytes = (framesPerPack + 1) * 4;
   const packs = new Map();
 
@@ -39,8 +41,10 @@ function createPackedFrameLoader(signal) {
     const pack = Math.floor(position / framesPerPack);
     const slot = position % framesPerPack;
     const current = getPack(pack);
-    if (slot === 0 && (pack + 1) * framesPerPack < 299) {
-      getPack(pack + 1).catch(() => {});
+    if (slot === 0) {
+      for (let ahead = pack + 1; ahead <= Math.min(lastPack, pack + packsAhead); ahead++) {
+        getPack(ahead).catch(() => {});
+      }
     }
     const bytes = await current;
     signal.throwIfAborted();
@@ -81,6 +85,7 @@ window.mountSpectrumScene = function mountSpectrumScene(scene) {
   let targetFrame = 0;
   let lastScrollY = Math.max(0, window.scrollY);
   let nextFrameAt = 0;
+  let lastScrollAt = 0;
 
   function loadFrame(index) {
     if (buffer.has(index)) return buffer.get(index);
@@ -124,6 +129,11 @@ window.mountSpectrumScene = function mountSpectrumScene(scene) {
   function update(time) {
     animationId = 0;
     if (!visible || motion.matches) return;
+    if (time - lastScrollAt > 210) {
+      targetFrame = frameIndex;
+      nextFrameAt = 0;
+      return;
+    }
     const step = Math.sign(Math.round(targetFrame) - frameIndex);
     if (!step) {
       nextFrameAt = 0;
@@ -148,6 +158,7 @@ window.mountSpectrumScene = function mountSpectrumScene(scene) {
     const delta = scrollY - lastScrollY;
     lastScrollY = scrollY;
     if (!visible || motion.matches || delta === 0) return;
+    lastScrollAt = performance.now();
 
     // Drop queued movement in the old direction. A wheel notch can queue only
     // a few frames, so the object settles quickly after scrolling stops.
