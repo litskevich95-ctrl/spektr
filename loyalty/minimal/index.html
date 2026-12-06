@@ -7,26 +7,18 @@
   <meta name="description" content="Минималистичное демо программы лояльности «Спектр». Афиша, задания и награды.">
   <title>Спектр — программа лояльности</title>
   <link rel="icon" type="image/webp" href="./assets/logo.webp">
-  <link rel="stylesheet" href="./styles.css?v=crystal-motion-3">
+  <link rel="stylesheet" href="./styles.css?v=spectrum-tiles">
   <link rel="preload" as="fetch" crossorigin="anonymous" media="(prefers-reduced-motion: no-preference)" href="./assets/crystal-motion/0.bin">
   <link rel="preload" as="fetch" crossorigin="anonymous" media="(prefers-reduced-motion: no-preference)" href="./assets/crystal-motion/1.bin">
   <link rel="preload" as="fetch" crossorigin="anonymous" media="(prefers-reduced-motion: no-preference)" href="./assets/crystal-motion/2.bin">
   <script defer src="./demo-data.js"></script>
   <script defer src="./spectrum-scene.js?v=crystal-motion-3"></script>
-  <script defer src="./preview.js?v=crystal-motion-3"></script>
+  <script defer src="./preview.js?v=spectrum-tiles"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
   <div class="spectrum-backdrop" aria-hidden="true">
-    <div class="spectrum-rays">
-      <span class="spectrum-rays-base"></span>
-      <span class="spectrum-rays-warm"></span>
-      <span class="spectrum-rays-cool"></span>
-    </div>
-    <span class="spectrum-piece spectrum-piece-blue"></span>
-    <span class="spectrum-piece spectrum-piece-green"></span>
-    <span class="spectrum-piece spectrum-piece-rose"></span>
-    <span class="spectrum-piece spectrum-piece-amber"></span>
+    <div class="spectrum-rays"></div>
   </div>
   <a class="skip" href="#main">К содержимому</a>
   <header class="top">

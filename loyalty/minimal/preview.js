@@ -91,7 +91,7 @@ window.spektrMinimalPreview = (() => {
   }
 
   function section(title, label, route, content) {
-    return `<section class="shell section">
+    return `<section class="shell section home-section" data-section="${route}">
       <div class="section-head"><h2>${title}</h2><a class="section-link" href="#${route}">${label}<span aria-hidden="true">↗</span></a></div>
       ${content}
     </section>`;
@@ -103,10 +103,7 @@ window.spektrMinimalPreview = (() => {
         <p class="eyebrow">Программа лояльности</p>
         <h1 id="hero-title">От искры<br>до спектра</h1>
         <p class="lead">Ходи на события и выполняй задания в «Спектре». Получай Спектр-коины и обменивай их на награды.</p>
-        <div class="actions">
-          <a class="button ink hero-action" href="#events">Смотреть афишу <span aria-hidden="true">↗</span></a>
-          ${profile}
-        </div>
+        ${profile ? `<div class="actions">${profile}</div>` : ''}
       </div>
       <div class="hero-visual spectrum-scene" aria-hidden="true">
         <div class="spectrum-object">
