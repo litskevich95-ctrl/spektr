@@ -21,9 +21,9 @@
   --paper: #fffaf3;
   --surface: #faf6f0;
   --mist: #fffaf4e5;
-  --rays-image: url("./assets/spectrum-beams-light.webp");
-  --rays-glow: url("./assets/spectrum-beams-light-glow.webp");
-  --rays-position: center 57%;
+  --rays-image: url("./assets/spectrum-prism.webp");
+  --rays-position: center 24%;
+  --rays-size: cover;
   --blue: #739fec;
   --coral: #ee876d;
   --green: #83b69a;
@@ -55,8 +55,7 @@
   --paper: #1b2022;
   --surface: #23292c;
   --mist: #1b2022e6;
-  --rays-image: url("./assets/spectrum-beams-dark.webp");
-  --rays-glow: url("./assets/spectrum-beams-dark-glow.webp");
+  --rays-image: url("./assets/spectrum-prism-dark.webp");
   --tile-wash: 25%;
   --tile-tail: 11%;
   --button-wash: 23%;
@@ -103,7 +102,6 @@ main:focus-visible { outline: none; }
 .brand { display: inline-flex; min-height: 44px; align-items: center; gap: 10px; flex: none; color: var(--ink); text-decoration: none; }
 .brand span { font-size: 19px; font-weight: 760; line-height: 1; letter-spacing: .13em; text-transform: uppercase; }
 .brand img { width: 36px; height: 32px; object-fit: contain; }
-[data-theme="dark"] .brand img { background: #fff; border-radius: 3px; }
 nav, .top-actions, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 nav { justify-content: center; }
 nav a { white-space: nowrap; }
@@ -191,15 +189,13 @@ nav a[href="#chats"], .plain { --button-tone: var(--green); }
 .spectrum-rays {
   position: absolute;
   inset: 0;
-  background: var(--rays-image) var(--rays-position) / cover no-repeat;
 }
 .spectrum-rays::after {
   position: absolute;
-  inset: 0;
-  background: var(--rays-glow) var(--rays-position) / cover no-repeat;
-  opacity: 0;
-  animation: spectrum-shimmer 9s ease-in-out infinite alternate;
-  will-change: opacity;
+  inset: -5%;
+  background: var(--rays-image) var(--rays-position) / var(--rays-size) no-repeat;
+  animation: spectrum-shimmer 22s ease-in-out infinite alternate;
+  will-change: transform;
   content: "";
 }
 .spectrum-object {
@@ -224,7 +220,8 @@ nav a[href="#chats"], .plain { --button-tone: var(--green); }
 .spectrum-media-ready .spectrum-frames { opacity: 1; }
 .spectrum-media-ready .spectrum-poster { visibility: hidden; }
 @keyframes spectrum-shimmer {
-  to { opacity: 1; }
+  from { transform: translate3d(-1.6%, -0.8%, 0) scale(1.015); }
+  to { transform: translate3d(1.6%, 1.1%, 0) scale(1.045); }
 }
 
 .section { padding-block: clamp(32px, 4.9vw, 68px) 0; }
@@ -383,7 +380,7 @@ select[multiple] { min-height: 133px; }
 }
 
 @media (max-width: 730px) {
-  :root { --rays-position: center; }
+  :root { --rays-position: 36% center; --rays-size: max(100%, 94svh) 100%; }
   .hero { min-height: 0; grid-template-columns: minmax(0, 1fr); }
   .hero-visual { aspect-ratio: 8 / 5; }
   .spectrum-object { width: min(72%, 370px); }
