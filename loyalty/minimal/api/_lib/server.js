@@ -31,9 +31,9 @@ const consentFile = process.env.SPEKTR_PRIVACY_CONSENT_FILE;
 const policyText = policyFile ? readFileSync(resolve(policyFile), 'utf8').trim() : '';
 const consentText = consentFile ? readFileSync(resolve(consentFile), 'utf8').trim() : '';
 const trial = process.env.SPEKTR_TRIAL_REGISTRATION === '1';
-const trialConsent = 'Я участвую в проверке «Спектра» и использую вымышленные сведения. Сервис сохраняет псевдоним, тестовый адрес, хеш пароля, согласие и действия в программе для работы кабинета. Данные обрабатываются за пределами России. Для удаления аккаунта воспользуйтесь настройками или напишите на litskevich95@gmail.com.';
+const trialConsent = 'Я согласен на обработку псевдонима, логина, хеша пароля и действий в программе для работы кабинета и учёта баллов. Согласие можно отозвать по адресу litskevich95@gmail.com. Используйте вымышленные сведения.';
 function checkTrialAddress(address, assert) {
-  if (trial) assert(/^[a-z0-9._+-]{1,64}@example\.test$/.test(address), 'Для проверки используй вымышленный адрес, например luch17@example.test.');
+  if (trial) assert(/^[a-zа-яё0-9_-]{3,32}$/u.test(address), 'Логин должен содержать от 3 до 32 букв, цифр, дефисов или подчёркиваний.');
 }
 const registration = trial ? {policy:'', consent:trialConsent, version:createHash('sha256').update(trialConsent).digest('hex')} : policyText && consentText ? {
   policy: policyText, consent: consentText,
@@ -732,20 +732,20 @@ async function handle(req,res) {
       return json(res, 200, { ok: true, result });
     }
     rateLimit(req);
-    const address = email(body.email);
+    const address = trial ? field(body.email,'Логин',254).toLowerCase() : email(body.email);
     const password = typeof body.password === 'string' ? body.password : '';
     assert(password.length <= 128, 'Пароль слишком длинный.');
     if (path === '/api/login') {
       const account = accountByEmail.get(address);
       const valid = await checkPassword(password, account?.password);
-      assert(account && valid, 'Почта или пароль не совпадают.', 401);
+      assert(account && valid, 'Логин или пароль не совпадают.', 401);
       signIn(req, res, account.id);
       return json(res, 200, { ok: true });
     }
     {
       assert(registration, 'Самостоятельная регистрация пока закрыта.', 403);
       checkTrialAddress(address, assert);
-      if (trial) assert(all('users').filter(u=>u.trial).length < 100,'Лимит пробной регистрации исчерпан.',429);
+      if (trial) assert(all('users').filter(u=>u.trial).length < 100,'Регистрация временно приостановлена.',429);
       assert(body.privacyAccepted === true && body.privacyVersion === registration.version,
         'Откройте актуальный текст согласия на обработку персональных данных и подтвердите его.', 400);
     }
@@ -754,7 +754,7 @@ async function handle(req,res) {
     if (trial) profile.trial = true;
     const encoded = await passwordRecord(password);
     tx(() => {
-      assert(!accountByEmail.get(address), 'Этот адрес уже зарегистрирован.', 409);
+      assert(!accountByEmail.get(address), 'Этот логин уже занят.', 409);
       addAccount.run(profile.id, address, encoded);
       put('users', profile);
       put('privacyReceipts', make({ id: profile.id, version: registration.version }));
@@ -870,9 +870,9 @@ function executeCommand(user, action, body) {
         const updates = { first, last: '', birthday: '', phone: '', photo: '',
           about: user.role === 'member' ? '' : field(body.about, 'О себе', 500, false),
           title: user.role === 'member' ? '' : field(body.title, 'Должность', 100, false) };
-        const address = email(body.email);
-        if (user.trial) checkTrialAddress(address, assert);
-        assert(!db.prepare('SELECT id FROM accounts WHERE email=? AND id<>?').get(address, user.id), 'Этот адрес уже используется.', 409);
+        const address = user.trial ? field(body.email,'Логин',254).toLowerCase() : email(body.email);
+        if (user.trial && address !== user.email) checkTrialAddress(address, assert);
+        assert(!db.prepare('SELECT id FROM accounts WHERE email=? AND id<>?').get(address, user.id), 'Этот логин уже занят.', 409);
         db.prepare('UPDATE accounts SET email=? WHERE id=?').run(address, user.id);
         const profile = put('users', { ...get('users', user.id), ...updates });
         const task = get('tasks', 'catalog-profile');

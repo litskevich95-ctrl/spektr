@@ -732,9 +732,8 @@ function auth(mode) {
     <details><summary>Прочитать текст согласия</summary><p class="policy-text">${esc(data.privacy.consent)}</p></details>
     <label class="check"><input type="checkbox" name="privacyAccepted" required>Даю согласие на обработку персональных данных на указанных условиях</label>
   </fieldset>` : '';
-  const sample = register ? 'luch-' + crypto.randomUUID().slice(0,8) + '@example.test' : '';
-  const fields = (register ? '<p>Используй псевдоним и вымышленную почту на @example.test. Сохрани адрес для повторного входа. Придумай отдельный пароль от 10 знаков.</p>' + input('first', 'Псевдоним', '', { max:80, autocomplete:'off' }) : '') +
-    input('email', register ? 'Почта' : 'Логин или почта', sample, { type:'email', max:254, autocomplete:register?'off':'email' }) +
+  const fields = (register ? input('first', 'Псевдоним', '', { max:80, autocomplete:'off' }) : '') +
+    input('email', register ? 'Логин · 3–32 символа' : 'Логин', '', { max:register?32:254, autocomplete:'username' }) +
     input('password', 'Пароль', '', { type:'password', max:128, autocomplete:register ? 'new-password' : 'current-password' }) + consent;
   form(register ? 'Присоединиться к «Спектру»' : 'Войти в «Спектр»', fields, async fd => {
     const fields = fromForm(fd);
@@ -746,7 +745,7 @@ function auth(mode) {
     dialog.close();
     await refresh();
     toast(register ? 'Аккаунт создан.' : 'Ты вошёл в «Спектр».');
-  }, register ? 'Создать аккаунт' : 'Войти', '',
+  }, register ? 'Создать аккаунт' : 'Войти', register ? 'Пароль от 10 символов. Используй вымышленные данные.' : '',
   `<div class="divider"></div>${actions(
     register || canRegister ? button(register ? 'Уже есть аккаунт' : 'Зарегистрироваться', register ? 'login' : 'register') : '',
     anchor('Персональные данные', 'privacy'))}`);
@@ -756,12 +755,12 @@ function privacyPage() {
   const policy = data.privacy?.policy;
   const content = policy ? '<p class="policy-text">'+esc(policy)+'</p>' : `
   <h2>Проект «Спектр»</h2>
-  <p>Открыта пробная регистрация участников. Используйте псевдоним и вымышленный адрес на @example.test. Не указывайте личные сведения и не загружайте личные фотографии.</p>
+  <p>Для участия используйте псевдоним и логин. Не указывайте личные сведения и не загружайте личные фотографии.</p>
   <h2>Что хранится и зачем</h2>
   <p>Для входа и разграничения прав используются служебный логин, хеш пароля, роль и идентификатор сессии. Cookie spektr_session действует до 14 дней. Выйдите из аккаунта на общем устройстве.</p>
   <p>Для работы сервиса сохраняются изменения профиля, публикации, заявки, брони, сообщения и история баллов. Доступ зависит от роли. Опубликованные материалы и контакты партнёров доступны всем посетителям.</p>
   <h2>При посещении сайта</h2>
-  <p>Для показа страниц, изображений и видео сайт использует зарубежные сервисы Vercel и Supabase. Они получают технические данные подключения, включая IP-адрес. Обработка данных происходит за пределами России.</p>
+  <p>Данные обрабатываются в том числе в Германии.</p>
   <h2>Обращения</h2>
   <p>Для уточнения, исправления или удаления сведений напишите на <a href="mailto:litskevich95@gmail.com">litskevich95@gmail.com</a>. Не отправляйте пароли. Реквизиты оператора и сроки хранения будут опубликованы до открытия регистрации.</p>`;
   return page('Персональные данные', 'Как «Спектр» работает с данными', '<div class="panel policy-panel">'+content+'</div>');
@@ -919,7 +918,7 @@ async function openChat(body) {
 function profileForm() {
   const me = data.me;
   form('Редактировать профиль', input('first', 'Отображаемое имя или псевдоним', me.first, { max:80 }) +
-    input('email', 'Почта для входа', me.email, { type:'email', max:254 }) +
+    input('email', 'Логин для входа', me.email, { max:254, autocomplete:'username' }) +
     (isStaff() ? input('title', 'Должность', me.title, { ...optional, max:100 }) +
       textarea('about', 'О рабочих направлениях', me.about, false, 500) : ''),
     fd => change('profile', fromForm(fd), 'Профиль сохранён.'));
