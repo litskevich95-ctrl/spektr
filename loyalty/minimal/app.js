@@ -1,8 +1,8 @@
 'use strict';
+if(location.hostname==='litskevich95-ctrl.github.io') location.replace('https://spektr-loyalty.vercel.app/'+location.hash);
 
 const main = document.querySelector('main');
 const preview = window.spektrMinimalPreview;
-const staticDemo = window.spektrStaticDemo;
 const dialog = document.querySelector('dialog');
 const dialogContent = document.querySelector('#dialog-content');
 const connection = document.querySelector('#connection');
@@ -65,7 +65,7 @@ const row = (title, meta, buttons = '') => `<div class="row"><div><strong>${esc(
 const page = (title, description, content, controls = '') => `<section class="shell section"><div class="section-head"><div>
   <h1>${esc(title)}</h1>${description ? `<p>${esc(description)}</p>` : ''}</div>${controls}</div>${content}</section>`;
 const grid = (entries, render, fallback, size = '') => entries.length ? `<div class="grid ${size}">${entries.map(render).join('')}</div>` : empty(fallback);
-const asset = path => window.spektrEmbeddedAssets?.[path] || './assets/' + path;
+const asset = path => 'https://suslpyrajrlbxcciljjd.supabase.co/storage/v1/object/public/spektr-media/assets/' + path;
 const rankCrystal = rank => `<img class="rank-crystal" data-rank="${Number.isInteger(rank) ? rank : -1}"
   src="${asset('crystal-poster.webp')}" width="100" height="100" alt="">`;
 const roomKeys = ['lilac', 'red', 'yellow', 'green'];
@@ -204,7 +204,7 @@ function livingIntro() {
       <td>${index + 1}</td><th scope="row">${esc(entry.name)}${entry.own ? ' <small>Ты</small>' : ''}</th>
       <td>${esc(data.rankNames[entry.rank] || 'Новичок')}</td><td>${fmt.format(entry.points)}</td>
     </tr>`).join('')}</tbody></table>` : ranking ? '<p>В этом сезоне пока нет участников.</p>' : data.me ? '' :
-    `<p>Войди, чтобы увидеть участников, их статусы и очки за сезон.</p>${button(staticDemo ? 'Демо-кабинеты ↗' : 'Войти', 'login')}`;
+    `<p>Войди, чтобы увидеть участников, их статусы и очки за сезон.</p>${button('Войти', 'login')}`;
   const me = data.me;
   return `<div class="living-page">
     <section class="living-hero" aria-labelledby="living-title">
@@ -300,7 +300,7 @@ function partnerForm(id) {
       if (videoUpload && !/^data:video\/(mp4|webm);base64,/.test(videoUpload)) throw new Error('Выбери MP4 или WebM.');
       await change('partner', { id, ...fields, videoUpload, removeVideo:Boolean(removeVideo) }, 'Карточка партнёра сохранена.');
     },
-    'Сохранить', staticDemo ? 'Изменения сохраняются в этом браузере для всех демо-кабинетов.' : '');
+    'Сохранить', '');
 }
 
 function home() {
@@ -387,8 +387,8 @@ function bookingCalendar() {
   const history = (data.myZoneBookings || []).filter(item => ['rejected', 'cancelled'].includes(item.status));
   return `${roomLegend()}<div class="pill-row room-legend" aria-label="Статусы в календаре">${['pending','confirmed','event','training'].map(kind => zoneBadge(kind)).join('')}</div>${calendar}
     <h2 class="calendar-heading">Бронирование зон</h2>
-    ${!data.me ? actions(button(staticDemo ? 'Демо-кабинеты ↗' : 'Войти для бронирования', 'login')) : ''}
-    ${cards.length ? `<div class="grid two">${cards.join('')}</div>` : empty('Расписание будет доступно после обновления демо.')}
+    ${!data.me ? actions(button('Войти для бронирования', 'login')) : ''}
+    ${cards.length ? `<div class="grid two">${cards.join('')}</div>` : empty('Расписание будет доступно после публикации событий.')}
     ${history.length ? panel('Прошлые заявки', history.map(item => row(roomLabel(item.zone), bookingSummary(item), zoneBadge(item.status, item.zone))).join('')) : ''}`;
 }
 
@@ -524,7 +524,6 @@ const renderers = { home, events: eventsPage, partners: partnersPage, tasks: tas
 function render(options = {}) {
   const key = route();
   const me = data.me;
-  document.querySelector('#demo-label').hidden = !data.demo;
   const pages = ['home', 'events', 'tasks', 'market', 'news', 'partners'];
   if (me) pages.push('chats');
   if (isStaff()) pages.push('moderation');
@@ -537,7 +536,7 @@ function render(options = {}) {
   const unread = me?.settings.alerts && data.alerts.some(alert => !alert.read);
   const accountActions = me ? `<button class="icon-button" aria-label="Уведомления${unread ? ', есть новые' : ''}" data-open="alerts">${icon('bell')}${unread ? '<span class="notice-dot"></span>' : ''}</button>
     <a class="icon-button" href="#profile" aria-label="Мой профиль"${key === 'profile' ? ' aria-current="page"' : ''}>${icon('user')}</a>` :
-    button(staticDemo ? 'Демо-кабинеты ↗' : 'Войти ↗', 'login', '', 'ink');
+    button('Войти ↗', 'login', '', 'ink');
   const nextTop = accountActions;
   if (top.dataset.rendered !== nextTop) {
     top.innerHTML = nextTop;
@@ -600,7 +599,7 @@ function online(ok) {
 }
 
 async function api(path, body) {
-  if (staticDemo) return staticDemo.request(path, body);
+  if(body && new Blob([JSON.stringify(body)]).size>4400000) throw Error("Выберите вложение до 3 МБ.");
   let response;
   try {
     response = await fetch('/api/' + path, {
@@ -723,25 +722,22 @@ async function change(action, fields, message, { close = true, rerender = true }
 }
 
 function auth(mode) {
-  if (staticDemo) return open('Демо-кабинеты', actions(...Object.entries(roleNames).map(([role, label]) => button(label, 'demo', role))));
   const register = mode === 'register';
-  const canRegister = data.demo || Boolean(data.privacy?.consentVersion);
+  const canRegister = Boolean(data.privacy?.consentVersion);
   const privacyVersion = data.privacy?.consentVersion;
   if (register && !canRegister) return open('Регистрация',
     '<p>Самостоятельная регистрация пока закрыта.</p>' + anchor('Персональные данные', 'privacy'));
-  const consent = register && !data.demo ? `<fieldset class="registration-consent">
+  const consent = register ? `<fieldset class="registration-consent">
     <legend>Согласие на обработку персональных данных</legend>
     <details><summary>Прочитать текст согласия</summary><p class="policy-text">${esc(data.privacy.consent)}</p></details>
     <label class="check"><input type="checkbox" name="privacyAccepted" required>Даю согласие на обработку персональных данных на указанных условиях</label>
   </fieldset>` : '';
   const fields = (register ? input('first', 'Отображаемое имя или псевдоним', '', { max:80, autocomplete:'nickname' }) : '') +
-    input('email', 'Почта', '', { type:'email', max:254, autocomplete:'email' }) +
+    input('email', register ? 'Почта' : 'Служебный логин или почта', '', { type:'email', max:254, autocomplete:'email' }) +
     input('password', 'Пароль', '', { type:'password', max:128, autocomplete:register ? 'new-password' : 'current-password' }) + consent;
-  const demo = data.demo ? `<div class="divider"></div><p class="muted">Демо-аккаунты</p>
-    ${actions(...Object.entries(roleNames).map(([role, label]) => button(label, 'demo', role)))}` : '';
   form(register ? 'Присоединиться к «Спектру»' : 'Войти в «Спектр»', fields, async fd => {
     const fields = fromForm(fd);
-    if (register && !data.demo) {
+    if (register) {
       fields.privacyAccepted = fd.has('privacyAccepted');
       fields.privacyVersion = privacyVersion;
     }
@@ -749,21 +745,25 @@ function auth(mode) {
     dialog.close();
     await refresh();
     toast(register ? 'Аккаунт создан.' : 'Ты вошёл в «Спектр».');
-  }, register ? 'Создать аккаунт' : 'Войти', register && data.demo ? 'Для демо используй псевдоним и тестовый адрес, например name@example.test.' : '',
+  }, register ? 'Создать аккаунт' : 'Войти', '',
   `<div class="divider"></div>${actions(
     register || canRegister ? button(register ? 'Уже есть аккаунт' : 'Зарегистрироваться', register ? 'login' : 'register') : '',
-    anchor('Персональные данные', 'privacy'))}${demo}`);
+    anchor('Персональные данные', 'privacy'))}`);
 }
 
 function privacyPage() {
   const policy = data.privacy?.policy;
-  const content = data.demo ? `<p>Для демонстрации используй вымышленные сведения. Готовые демо-кабинеты можно открыть без регистрации.</p>
-    <h2>Что хранит демоверсия</h2>
-    <p>В HTML встроены тестовые профили, события и сезонные показатели. Браузер запоминает выбранную демо-роль в хранилище вкладки. На локальном сервере для демо есть тестовые аккаунты и данные бронирований.</p>
-    <p>Не указывай в заявках, чате и вложениях чужие контакты, фото, сведения о здоровье или документы. Для проверки функций достаточно вымышленных примеров.</p>`
-    : policy ? `<p class="policy-text">${esc(policy)}</p>` : '<p>Политику обработки персональных данных готовит оператор. Самостоятельная регистрация пока закрыта.</p>';
-  return page('Персональные данные', data.demo ? 'Правила для демоверсии' : 'Политика обработки персональных данных',
-    `<div class="panel policy-panel">${content}</div>`);
+  const content = policy ? '<p class="policy-text">'+esc(policy)+'</p>' : `
+  <h2>Проект «Спектр»</h2>
+  <p>Самостоятельная регистрация пока закрыта. Вход доступен сотрудникам по служебным логинам. Не указывайте личные сведения участников и не загружайте их фотографии до открытия регистрации.</p>
+  <h2>Что хранится и зачем</h2>
+  <p>Для входа и разграничения прав используются служебный логин, хеш пароля, роль и идентификатор сессии. Cookie spektr_session действует до 14 дней. Выйдите из аккаунта на общем устройстве.</p>
+  <p>Для работы сервиса сохраняются изменения профиля, публикации, заявки, брони, сообщения и история баллов. Доступ зависит от роли. Опубликованные материалы и контакты партнёров доступны всем посетителям.</p>
+  <h2>Где обрабатываются данные</h2>
+  <p>Сайт обслуживает Vercel. База Supabase размещена в Германии. Публичные изображения и ролики загружаются из Supabase Storage. При обращении к сервисам передаются сетевые данные, включая IP-адрес.</p>
+  <h2>Обращения</h2>
+  <p>Для уточнения, исправления или удаления сведений напишите на <a href="mailto:litskevich95@gmail.com">litskevich95@gmail.com</a>. Не отправляйте пароли. Реквизиты оператора и сроки хранения будут опубликованы до открытия регистрации.</p>`;
+  return page('Персональные данные', 'Как «Спектр» работает с данными', '<div class="panel policy-panel">'+content+'</div>');
 }
 
 function eventForm(id) {
@@ -1030,12 +1030,6 @@ async function handleOpen(key, id) {
     case 'login':
     case 'register': return auth(key);
     case 'retry': return refresh();
-    case 'demo':
-      await api('demo', { role:id });
-      dialog.close();
-      await refresh();
-      location.hash = id === 'member' ? 'profile' : id === 'owner' ? 'owner' : 'moderation';
-      return toast('Открыт демо-аккаунт.');
     case 'logout':
       await api('logout', {});
       dialog.close();
@@ -1243,9 +1237,9 @@ window.addEventListener('hashchange', () => {
   render({ route:true });
   window.scrollTo(0, 0);
   main.focus({ preventScroll:true });
-  if (!staticDemo && data.revision !== -1) void sync();
+  if (data.revision !== -1) void sync();
 });
-if (!staticDemo) {
+{
   window.addEventListener('online', () => { void refresh(true); });
   document.addEventListener('visibilitychange', () => { void sync(); });
   window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; });
@@ -1253,3 +1247,4 @@ if (!staticDemo) {
 }
 render();
 void refresh();
+
