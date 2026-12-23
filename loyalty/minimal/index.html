@@ -13,6 +13,20 @@
   <script defer src="./living-prism.js"></script>
   <script defer src="./preview.js?v=prism-light"></script>
   <script defer src="./app.js"></script>
+<style>
+.foot .foot-inner{flex-wrap:wrap;padding-block:20px;row-gap:16px}
+.foot-logos{display:flex;align-items:center;gap:clamp(12px,2.4vw,36px);max-width:100%}
+.foot-logos>img{display:block;width:clamp(110px,16vw,174px);height:auto;min-width:0}
+.foot-logos>img:last-child{width:clamp(98px,14vw,144px);mix-blend-mode:multiply}
+@media(max-width:480px){
+.foot-logos{width:100%;justify-content:space-between;gap:8px}
+.foot-logos .brand{gap:4px}
+.foot-logos .brand span{font-size:clamp(10px,3vw,14px)}
+.foot-logos .brand img{width:7vw;height:auto}
+.foot-logos>img{width:34%}
+.foot-logos>img:last-child{width:30%}
+}
+</style>
 </head>
 <body>
   <div class="spectrum-backdrop" aria-hidden="true">
@@ -40,10 +54,14 @@
   <main id="main" tabindex="-1"></main>
   <footer class="foot">
     <div class="shell foot-inner">
+      <div class="foot-logos">
       <a class="brand" href="#home">
         <img src="https://suslpyrajrlbxcciljjd.supabase.co/storage/v1/object/public/spektr-media/assets/logo-clear.webp" width="36" height="32" alt="">
         <span>Спектр</span>
       </a>
+        <img src="./assets/sovremennik.svg" width="172" height="36" alt="Молодёжный центр «Современник»">
+        <img src="./assets/rosmolodezh.svg" width="144" height="44" alt="Создано с Росмолодёжь.Гранты">
+      </div>
       <div class="footer-links">
         <a href="#privacy">Персональные данные</a>
         <button class="plain" type="button" data-open="support">Поддержка <span aria-hidden="true">↗</span></button>
