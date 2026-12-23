@@ -32,7 +32,7 @@ const policyText = policyFile ? readFileSync(resolve(policyFile), 'utf8').trim()
 const consentText = consentFile ? readFileSync(resolve(consentFile), 'utf8').trim() : '';
 const trial = process.env.SPEKTR_TRIAL_REGISTRATION === '1';
 const trialConsent = 'Я участвую в проверке «Спектра» и использую вымышленные сведения. Сервис сохраняет псевдоним, тестовый адрес, хеш пароля, согласие и действия в программе для работы кабинета. Данные обрабатываются за пределами России. Для удаления аккаунта воспользуйтесь настройками или напишите на litskevich95@gmail.com.';
-function checkTrialAddress(address) {
+function checkTrialAddress(address, assert) {
   if (trial) assert(/^[a-z0-9._+-]{1,64}@example\.test$/.test(address), 'Для проверки используй вымышленный адрес, например luch17@example.test.');
 }
 const registration = trial ? {policy:'', consent:trialConsent, version:createHash('sha256').update(trialConsent).digest('hex')} : policyText && consentText ? {
@@ -744,7 +744,7 @@ async function handle(req,res) {
     }
     {
       assert(registration, 'Самостоятельная регистрация пока закрыта.', 403);
-      checkTrialAddress(address);
+      checkTrialAddress(address, assert);
       if (trial) assert(all('users').filter(u=>u.trial).length < 100,'Лимит пробной регистрации исчерпан.',429);
       assert(body.privacyAccepted === true && body.privacyVersion === registration.version,
         'Откройте актуальный текст согласия на обработку персональных данных и подтвердите его.', 400);
@@ -871,7 +871,7 @@ function executeCommand(user, action, body) {
           about: user.role === 'member' ? '' : field(body.about, 'О себе', 500, false),
           title: user.role === 'member' ? '' : field(body.title, 'Должность', 100, false) };
         const address = email(body.email);
-        if (user.trial) checkTrialAddress(address);
+        if (user.trial) checkTrialAddress(address, assert);
         assert(!db.prepare('SELECT id FROM accounts WHERE email=? AND id<>?').get(address, user.id), 'Этот адрес уже используется.', 409);
         db.prepare('UPDATE accounts SET email=? WHERE id=?').run(address, user.id);
         const profile = put('users', { ...get('users', user.id), ...updates });
