@@ -732,8 +732,9 @@ function auth(mode) {
     <details><summary>Прочитать текст согласия</summary><p class="policy-text">${esc(data.privacy.consent)}</p></details>
     <label class="check"><input type="checkbox" name="privacyAccepted" required>Даю согласие на обработку персональных данных на указанных условиях</label>
   </fieldset>` : '';
-  const fields = (register ? input('first', 'Отображаемое имя или псевдоним', '', { max:80, autocomplete:'nickname' }) : '') +
-    input('email', register ? 'Почта' : 'Служебный логин или почта', '', { type:'email', max:254, autocomplete:'email' }) +
+  const sample = register ? 'luch-' + crypto.randomUUID().slice(0,8) + '@example.test' : '';
+  const fields = (register ? '<p>Используй псевдоним и вымышленную почту на @example.test. Сохрани адрес для повторного входа. Придумай отдельный пароль от 10 знаков.</p>' + input('first', 'Псевдоним', '', { max:80, autocomplete:'off' }) : '') +
+    input('email', register ? 'Почта' : 'Логин или почта', sample, { type:'email', max:254, autocomplete:register?'off':'email' }) +
     input('password', 'Пароль', '', { type:'password', max:128, autocomplete:register ? 'new-password' : 'current-password' }) + consent;
   form(register ? 'Присоединиться к «Спектру»' : 'Войти в «Спектр»', fields, async fd => {
     const fields = fromForm(fd);
@@ -755,7 +756,7 @@ function privacyPage() {
   const policy = data.privacy?.policy;
   const content = policy ? '<p class="policy-text">'+esc(policy)+'</p>' : `
   <h2>Проект «Спектр»</h2>
-  <p>Самостоятельная регистрация пока закрыта. Вход доступен сотрудникам по служебным логинам. Не указывайте личные сведения участников и не загружайте их фотографии до открытия регистрации.</p>
+  <p>Открыта пробная регистрация участников. Используйте псевдоним и вымышленный адрес на @example.test. Не указывайте личные сведения и не загружайте личные фотографии.</p>
   <h2>Что хранится и зачем</h2>
   <p>Для входа и разграничения прав используются служебный логин, хеш пароля, роль и идентификатор сессии. Cookie spektr_session действует до 14 дней. Выйдите из аккаунта на общем устройстве.</p>
   <p>Для работы сервиса сохраняются изменения профиля, публикации, заявки, брони, сообщения и история баллов. Доступ зависит от роли. Опубликованные материалы и контакты партнёров доступны всем посетителям.</p>

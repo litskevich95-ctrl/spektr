@@ -1,4 +1,5 @@
 process.env.SPEKTR_HTTPS='1';
+process.env.SPEKTR_TRIAL_REGISTRATION='1';
 const make=require('./_lib/server');
 async function sync(args={}){
  const r=await fetch('https://suslpyrajrlbxcciljjd.supabase.co/rest/v1/rpc/spektr_live',{method:'POST',headers:{apikey:'sb_publishable_45TCe7U8sEthb_LTcH0qlA_mu3g6W8M','Content-Type':'application/json'},body:JSON.stringify({gate:process.env.SPEKTR_GATE,...args})});
